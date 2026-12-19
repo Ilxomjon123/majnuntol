@@ -183,6 +183,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 10px}
 .wv .tt{background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px}
 .wv .tt .ln{color:rgba(255,255,255,.75)}
 .wv .tt .ln.tot{color:#fff;font-size:24px}
+.wv .qr{background:#fff;border-radius:18px;padding:16px;margin:0 0 14px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink)}
+.wv .qr div{width:min(64vw,240px);aspect-ratio:1}
+.wv .qr svg{width:100%;height:100%;display:block}
+.wv .qr small{font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+.wv .rcv{display:none;background:var(--accent);color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:8px;align-self:flex-start;margin-top:10px}
+.wv.recv .rcv{display:inline-block}
+.wv.recv .qr{display:none}
+.wv .menu{display:none;margin-top:16px;background:#fff;color:var(--green);font-weight:800;height:50px;border-radius:14px;width:100%}
+.wv.recv .menu{display:block}
 .wv .hint{margin-top:auto;padding-top:18px;text-align:center;opacity:.75;font-size:14px}
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-150%);z-index:60;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;transition:transform .25s}
 .toast.show{transform:translate(-50%,0)}
@@ -254,15 +263,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 10px}
 <div class="wv" id="wv" role="dialog" aria-modal="true" aria-label="Buyurtma">
   <div class="in">
     <div class="top"><h6>MAJNUNTOL OSTI · BUYURTMA</h6><button class="x" id="wclose" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <span class="rcv">Mijoz buyurtmasi</span>
     <div class="tbl" id="wt">Stol —</div>
     <div class="time" id="wtime"></div>
     <ul id="wl"></ul>
+    <div class="qr"><div id="wqr"></div><small>Ofitsiant: buyurtmani telefoningizga olish uchun skanerlang</small></div>
     <div class="tt">
       <div class="ln"><span>Taomlar</span><span id="w1"></span></div>
       <div class="ln"><span id="wfl"></span><span id="w2"></span></div>
       <div class="ln tot"><span>Jami</span><span id="w3"></span></div>
     </div>
-    <div class="hint">Shu ekranni ofitsiantga ko'rsating</div>
+    <div class="hint" id="whint">Shu ekranni ofitsiantga ko'rsating</div>
+    <button class="menu" id="wmenu">Menyuni ochish</button>
   </div>
 </div>
 <div class="ov" id="dov"></div>
@@ -279,6 +291,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 10px}
 <div class="lb" id="lb"><button class="x" id="lbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="wrapi"><img id="lbi" alt=""></div><div class="cap">Bosing yoki ikki barmoq bilan kattalashtiring</div></div>
 <div class="toast" id="toast"></div>
 
+<script src="qrcode.js"></script>
 <script>
 {
 // [name, price, img?, note?]  — img: file name in img/ (without .jpg); null = no photo yet
@@ -375,15 +388,31 @@ $('tbl').value=table;$('rot').checked=rotan;
 $('tbl').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');table=e.target.value;save()});
 $('rot').addEventListener('change',e=>{rotan=e.target.checked;paint()});
 $('clr').onclick=()=>{const ks=Object.keys(cart);cart={};ks.forEach(paintCard);paint()};
-$('go').onclick=()=>{
-  const c=calc();if(!c.cnt)return;
-  $('wt').textContent=table?'Stol '+table:'Stol —';
-  const d=new Date();$('wtime').textContent=d.toLocaleDateString('ru-RU')+' · '+d.toTimeString().slice(0,5)+' · '+c.cnt+' ta';
-  $('wl').innerHTML=Object.keys(cart).map(k=>`<li><span class="q">${cart[k]}×</span><span class="n">${esc(ITEMS[k].n)}</span><span class="p">${fmt(ITEMS[k].p*cart[k])}</span></li>`).join('');
-  $('w1').textContent=fmt(c.sub)+" so'm";$('wfl').textContent=`Xizmat haqi ${c.rate}%`;$('w2').textContent=fmt(c.fee)+" so'm";$('w3').textContent=fmt(c.tot)+" so'm";
-  $('wv').classList.add('show');
-};
-$('wclose').onclick=()=>$('wv').classList.remove('show');
+const KEYS=Object.keys(ITEMS);
+function enc(){const t=Math.floor(Date.now()/60000).toString(36);
+  const it=Object.keys(cart).map(k=>KEYS.indexOf(k).toString(36)+'.'+cart[k].toString(36)).join('_');
+  return `v1~T${table}~R${rotan?1:0}~t${t}~${it}`}
+function dec(h){try{const [v,T,R,t,it]=h.split('~');if(v!=='v1')return null;
+  const list={};for(const x of (it||'').split('_')){if(!x)continue;const [i,q]=x.split('.');const k=KEYS[parseInt(i,36)];const n=parseInt(q,36);if(k&&n>0&&n<1000)list[k]=n}
+  return{list,table:T.slice(1).replace(/\D/g,'').slice(0,4),rotan:R==='R1',time:new Date(parseInt(t.slice(1),36)*60000)}}catch(e){return null}}
+function showOrder(o,recv){
+  let sub=0,cnt=0;for(const k in o.list){sub+=ITEMS[k].p*o.list[k];cnt+=o.list[k]}
+  const rate=o.rotan?15:10,fee=Math.round(sub*rate/100);
+  $('wt').textContent=o.table?'Stol '+o.table:'Stol —';
+  const d=o.time;$('wtime').textContent=d.toLocaleDateString('ru-RU')+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+cnt+' ta'+(o.rotan?' · Rotan':'');
+  $('wl').innerHTML=Object.keys(o.list).map(k=>`<li><span class="q">${o.list[k]}×</span><span class="n">${esc(ITEMS[k].n)}</span><span class="p">${fmt(ITEMS[k].p*o.list[k])}</span></li>`).join('')||'<li><span class="n">Buyurtma bo\'sh</span></li>';
+  $('w1').textContent=fmt(sub)+" so'm";$('wfl').textContent=`Xizmat haqi ${rate}%`;$('w2').textContent=fmt(fee)+" so'm";$('w3').textContent=fmt(sub+fee)+" so'm";
+  $('wv').classList.toggle('recv',!!recv);
+  $('whint').textContent=recv?'Narxlar menyudagi joriy narxlar bo\'yicha':'Shu ekranni ofitsiantga ko\'rsating';
+  if(!recv){const url=location.origin+location.pathname+'#o='+enc();
+    try{const q=qrcode(0,'M');q.addData(url);q.make();$('wqr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});}catch(e){$('wqr').textContent=''}}
+  $('wv').classList.add('show');$('wv').scrollTop=0;
+}
+$('go').onclick=()=>{if(!calc().cnt)return;showOrder({list:cart,table,rotan,time:new Date()},false)};
+$('wmenu').onclick=()=>{$('wv').classList.remove('show');try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}};
+function fromHash(){if(location.hash.startsWith('#o=')){const o=dec(decodeURIComponent(location.hash.slice(3)));if(o)showOrder(o,true)}}
+fromHash();addEventListener('hashchange',fromHash);
+$('wclose').onclick=()=>{if($('wv').classList.contains('recv'))$('wmenu').click();else $('wv').classList.remove('show')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('wv').classList.contains('show'))$('wv').classList.remove('show');else if(sheet.classList.contains('show'))closeS()}});
 paint();
 
