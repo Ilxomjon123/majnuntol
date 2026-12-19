@@ -273,7 +273,7 @@ nav .wrap{pointer-events:auto;border-radius:26px;padding:10px 10px 0}
 <header class="hero">
   <div class="wrap">
     <div class="brand">Majnuntol<span>Osti</span></div>
-    <div class="meta">Narxlar so'mda · Xizmat haqi 10% (Rotan 15%)</div>
+    <div class="meta">Narxlar so'mda · Xizmat haqi 10%</div>
     <div class="chips">
       <div class="chip"><b>−10%</b> Instagram storisda bizni belgilang</div>
       <div class="chip">Yoqmasa — pul olinmaydi</div>
@@ -301,7 +301,7 @@ nav .wrap{pointer-events:auto;border-radius:26px;padding:10px 10px 0}
       <p>Pista chaqish va karta o'ynash taqiqlanadi.</p>
       <p>Tashqaridan ovqat olib kirilsa, hisobga 100 000 so'm qo'shiladi.</p>
     </div>
-    <div class="box"><h4>Taklif va murojaatlar</h4><p><a href="tel:+998909729111">90 972 91 11</a></p><p>Xizmat narxi 10% (Rotan 15%)</p></div>
+    <div class="box"><h4>Taklif va murojaatlar</h4><p><a href="tel:+998909729111">90 972 91 11</a></p><p>Xizmat narxi 10%</p></div>
   </div>
   <footer>Majnuntol Osti · Yoqimli ishtaha!</footer>
 </div>
@@ -320,7 +320,6 @@ nav .wrap{pointer-events:auto;border-radius:26px;padding:10px 10px 0}
     <div id="cl"></div>
     <div class="opts">
       <div class="fld"><label for="tbl">Stol raqami</label><input id="tbl" type="text" inputmode="numeric" maxlength="4" placeholder="—"></div>
-      <div class="fld"><label for="rot">Rotan zonasi (xizmat 15%)</label><div class="tg"><input id="rot" type="checkbox"><span></span></div></div>
     </div>
   </div>
   <div class="sum">
@@ -421,10 +420,10 @@ const tabs=document.getElementById('tabs');
 tabs.innerHTML=M.map(s=>`<a href="#${s.id}" data-id="${s.id}">${esc(s.t)}</a>`).join('');
 
 // cart state
-let cart={},table='',rotan=false;
-try{const d=JSON.parse(localStorage.getItem('mo-cart')||'{}');cart=d.cart||{};table=d.table||'';rotan=!!d.rotan;}catch(e){}
+let cart={},table='';
+try{const d=JSON.parse(localStorage.getItem('mo-cart')||'{}');cart=d.cart||{};table=d.table||'';}catch(e){}
 for(const k in cart) if(!ITEMS[k]) delete cart[k];
-const save=()=>{try{localStorage.setItem('mo-cart',JSON.stringify({cart,table,rotan}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mo-cart',JSON.stringify({cart,table}))}catch(e){}};
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
 const ctl=(id)=>{const q=cart[id]||0;return q?`<div class="st"><button data-a="-" data-id="${id}" aria-label="Kamaytirish">${MINUS}</button><span>${q}</span><button data-a="+" data-id="${id}" aria-label="Qo'shish">${PLUS}</button></div>`
@@ -432,7 +431,7 @@ const ctl=(id)=>{const q=cart[id]||0;return q?`<div class="st"><button data-a="-
 const paintCard=(id,b)=>{const el=menu.querySelector(`[data-id="${id}"] .ctl`);if(el){el.innerHTML=ctl(id);if(b){const sp=el.querySelector('.st span');if(sp)sp.classList.add('bump')}}};
 menu.querySelectorAll('.item').forEach(e=>paintCard(e.dataset.id));
 
-const calc=()=>{let sub=0,cnt=0;for(const k in cart){sub+=ITEMS[k].p*cart[k];cnt+=cart[k]}const rate=rotan?15:10;const fee=Math.round(sub*rate/100);return{sub,cnt,rate,fee,tot:sub+fee}};
+const calc=()=>{let sub=0,cnt=0;for(const k in cart){sub+=ITEMS[k].p*cart[k];cnt+=cart[k]}const rate=10;const fee=Math.round(sub*rate/100);return{sub,cnt,rate,fee,tot:sub+fee}};
 const $=i=>document.getElementById(i);
 const bar=$('bar'),sheet=$('sheet'),ov=$('ov');
 var paint=function(){
@@ -457,22 +456,21 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
 const openS=()=>{sheet.classList.add('show');ov.classList.add('show');paint();document.body.style.overflow='hidden'};
 const closeS=()=>{sheet.classList.remove('show');ov.classList.remove('show');document.body.style.overflow='';paint()};
 $('open').onclick=openS;bar.querySelector('.t').onclick=openS;$('close').onclick=closeS;ov.onclick=closeS;
-$('tbl').value=table;$('rot').checked=rotan;
+$('tbl').value=table;
 $('tbl').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');table=e.target.value;save()});
-$('rot').addEventListener('change',e=>{rotan=e.target.checked;paint()});
 $('clr').onclick=()=>{const ks=Object.keys(cart);cart={};ks.forEach(paintCard);paint()};
 const KEYS=Object.keys(ITEMS);
 function enc(){const t=Math.floor(Date.now()/60000).toString(36);
   const it=Object.keys(cart).map(k=>KEYS.indexOf(k).toString(36)+'.'+cart[k].toString(36)).join('_');
-  return `v1~T${table}~R${rotan?1:0}~t${t}~${it}`}
+  return `v1~T${table}~R0~t${t}~${it}`}
 function dec(h){try{const [v,T,R,t,it]=h.split('~');if(v!=='v1')return null;
   const list={};for(const x of (it||'').split('_')){if(!x)continue;const [i,q]=x.split('.');const k=KEYS[parseInt(i,36)];const n=parseInt(q,36);if(k&&n>0&&n<1000)list[k]=n}
-  return{list,table:T.slice(1).replace(/\D/g,'').slice(0,4),rotan:R==='R1',time:new Date(parseInt(t.slice(1),36)*60000)}}catch(e){return null}}
+  return{list,table:T.slice(1).replace(/\D/g,'').slice(0,4),time:new Date(parseInt(t.slice(1),36)*60000)}}catch(e){return null}}
 function showOrder(o,recv){
   let sub=0,cnt=0;for(const k in o.list){sub+=ITEMS[k].p*o.list[k];cnt+=o.list[k]}
-  const rate=o.rotan?15:10,fee=Math.round(sub*rate/100);
+  const rate=10,fee=Math.round(sub*rate/100);
   $('wt').textContent=o.table?'Stol '+o.table:'Stol —';
-  const d=o.time;$('wtime').textContent=d.toLocaleDateString('ru-RU')+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+cnt+' ta'+(o.rotan?' · Rotan':'');
+  const d=o.time;$('wtime').textContent=d.toLocaleDateString('ru-RU')+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+cnt+' ta';
   $('wl').innerHTML=Object.keys(o.list).map(k=>`<li><span class="q">${o.list[k]}×</span><span class="n">${esc(ITEMS[k].n)}</span><span class="p">${fmt(ITEMS[k].p*o.list[k])}</span></li>`).join('')||'<li><span class="n">Buyurtma bo\'sh</span></li>';
   $('w1').textContent=fmt(sub)+" so'm";$('wfl').textContent=`Xizmat haqi ${rate}%`;$('w2').textContent=fmt(fee)+" so'm";$('w3').textContent=fmt(sub+fee)+" so'm";
   $('wv').classList.toggle('recv',!!recv);
@@ -482,7 +480,7 @@ function showOrder(o,recv){
     try{const q=qrcode(0,'M');q.addData(url);q.make();$('wqr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});}catch(e){$('wqr').textContent=''}}
   $('wv').classList.add('show');$('wv').scrollTop=0;
 }
-$('go').onclick=()=>{if(!calc().cnt)return;showOrder({list:cart,table,rotan,time:new Date()},false)};
+$('go').onclick=()=>{if(!calc().cnt)return;showOrder({list:cart,table,time:new Date()},false)};
 $('wmenu').onclick=()=>{$('wv').classList.remove('show');try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}};
 function fromHash(){if(location.hash.startsWith('#o=')){const o=dec(decodeURIComponent(location.hash.slice(3)));if(o)showOrder(o,true)}}
 fromHash();addEventListener('hashchange',fromHash);
