@@ -126,6 +126,38 @@ h3{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;lett
 @keyframes bump{40%{transform:scale(1.3)}}
 .empty{text-align:center;color:var(--sec);padding:50px 0}
 
+/* liquid add → stepper capsule */
+.cp{position:relative;height:36px;border-radius:999px;background:var(--tintbg);color:var(--tint);transition:background-color .45s var(--ease);transform-origin:50% 50%}
+.cp.on{background:var(--fill)}
+.cp.jel{animation:jel .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes jel{0%{transform:none}22%{transform:scaleX(.93) scaleY(1.09)}45%{transform:scaleX(1.04) scaleY(.95)}65%{transform:scaleX(.985) scaleY(1.02)}82%{transform:scaleX(1.005) scaleY(.995)}100%{transform:none}}
+.cp button{position:absolute;top:0;height:100%;width:42px;display:grid;place-items:center;color:var(--tint)}
+.cp svg{width:17px;height:17px}
+.cp .hit{inset:0;width:auto;z-index:3;border-radius:999px}
+.cp.on .hit{pointer-events:none}
+.cp .p{right:var(--pr,38%);z-index:2;pointer-events:none;transition:right .7s var(--spring),transform .7s var(--spring)}
+.cp.on .p{right:0;pointer-events:auto}
+.cp .m{left:var(--ml,38%);z-index:2;pointer-events:none;opacity:0;transform:scale(.4) rotate(-90deg);
+  transition:left .7s var(--spring),transform .7s var(--spring),opacity .18s}
+.cp.on .m{left:0;opacity:1;transform:none;pointer-events:auto}
+.cp .lbl{position:absolute;top:50%;left:50%;padding-left:24px;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;font-size:14.5px;
+  transition:transform .55s var(--spring),opacity .22s,filter .3s}
+.cp.on .lbl{opacity:0;filter:blur(5px);transform:translate(-50%,-50%) scale(.5)}
+.cp .n{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.3);opacity:0;filter:blur(5px);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;
+  transition:transform .6s var(--spring) .05s,opacity .25s .05s,filter .3s .05s}
+.cp.on .n{transform:translate(-50%,-50%);opacity:1;filter:none}
+.cp .n.bump{animation:nb .4s var(--spring)}
+@keyframes nb{40%{transform:translate(-50%,-50%) scale(1.35)}}
+.ci .cp{width:124px;flex:none}
+.dt .act{position:relative}
+.dt .act .cp{flex:1 1 100%;height:52px;transition:background-color .45s var(--ease),flex-basis .7s var(--spring)}
+.dt .act.on .cp{flex:0 0 140px}
+.dt .act .cp button{width:50px}
+.dt .act .cp .lbl{font-size:16px}
+.dt .act .cp .n{font-size:18px}
+.dt .act #dcart{flex:0 1 0;min-width:0;padding:0;opacity:0;transform:scale(.6);pointer-events:none;transition:flex .7s var(--spring),opacity .25s,transform .7s var(--spring),padding .7s var(--spring)}
+.dt .act.on #dcart{flex:1 1 auto;padding:0 16px;opacity:1;transform:none;pointer-events:auto}
+
 /* info (inset grouped) */
 .info{display:grid;gap:12px;margin-top:34px}
 @media(min-width:760px){.info{grid-template-columns:1fr 1fr 1fr}}
@@ -455,10 +487,15 @@ for(const k in cart) if(!ITEMS[k]) delete cart[k];
 const save=()=>{try{localStorage.setItem('mo-cart',JSON.stringify({cart,table}))}catch(e){}};
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
-const ctl=(id)=>{const q=cart[id]||0;return q?`<div class="st"><button data-a="-" data-id="${id}" aria-label="Kamaytirish">${MINUS}</button><span>${q}</span><button data-a="+" data-id="${id}" aria-label="Qo'shish">${PLUS}</button></div>`
-  :`<button class="add" data-a="+" data-id="${id}" aria-label="Savatchaga qo'shish">${PLUS}<span>Qo'shish</span></button>`};
-const paintCard=(id,b)=>{const el=menu.querySelector(`[data-id="${id}"] .ctl`);if(!el)return;const had=!!el.querySelector('.st'),has=!!cart[id];el.innerHTML=ctl(id);
-  if(b&&had!==has){const n=el.firstElementChild;if(n)n.classList.add('in')}else if(b&&has){const sp=el.querySelector('.st span');if(sp)sp.classList.add('bump')}};
+const cpHTML=(id,q,label)=>`<div class="cp${q?' on':''}"><button class="hit" data-a="+" data-id="${id}" aria-label="Savatchaga qo'shish"${q?' tabindex="-1"':''}></button><button class="m" data-a="-" data-id="${id}" aria-label="Kamaytirish"${q?'':' tabindex="-1"'}>${MINUS}</button><span class="lbl">${label}</span><span class="n">${q||1}</span><button class="p" data-a="+" data-id="${id}" aria-label="Ko'paytirish"${q?'':' tabindex="-1"'}>${PLUS}</button></div>`;
+const ctl=(id)=>cpHTML(id,cart[id]||0,"Qo'shish");
+// lay out the closed state: "+" icon sits beside the label; on open it flows to the right edge, "−" splits off to the left
+function layCp(cp){const W=cp.clientWidth;if(!W)return;const lw=cp.querySelector('.lbl').offsetWidth;cp.style.setProperty('--pr',((W+lw)/2-30)+'px');cp.style.setProperty('--ml',((W-lw)/2-12)+'px')}
+function setCp(cp,q){const was=cp.classList.contains('on'),on=q>0;if(!was)layCp(cp);cp.classList.toggle('on',on);const n=cp.querySelector('.n');if(on)n.textContent=q;
+  cp.querySelector('.hit').tabIndex=on?-1:0;cp.querySelector('.m').tabIndex=on?0:-1;cp.querySelector('.p').tabIndex=on?0:-1;
+  if(was!==on){cp.classList.remove('jel');void cp.offsetWidth;cp.classList.add('jel')}else if(on){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}}
+const paintCard=(id,b)=>{const el=menu.querySelector(`[data-id="${id}"] .ctl`);if(!el)return;const cp=el.querySelector('.cp');
+  if(cp&&b)setCp(cp,cart[id]||0);else{el.innerHTML=ctl(id);const c=el.querySelector('.cp');if(c&&!c.classList.contains('on'))requestAnimationFrame(()=>layCp(c))}};
 menu.querySelectorAll('.item').forEach(e=>paintCard(e.dataset.id));
 
 const calc=()=>{let sub=0,cnt=0;for(const k in cart){sub+=ITEMS[k].p*cart[k];cnt+=cart[k]}const rate=10;const fee=Math.round(sub*rate/100);return{sub,cnt,rate,fee,tot:sub+fee}};
@@ -478,7 +515,7 @@ var paint=function(){
   save();
 };
 function change(id,d){const prev=cart[id]||0;const q=prev+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,99);paintCard(id,true);paint();
-  if(typeof dt!=='undefined'&&dt.classList.contains('show')&&id===cur)setAdd((prev>0)!==(q>0)?true:false);
+  if(typeof dt!=='undefined'&&dt.classList.contains('show')&&id===cur)setAdd();
   if(d>0&&q===1)toast(ITEMS[id].n+' qo\'shildi');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;change(b.dataset.id,b.dataset.a==='+'?1:-1)});
 
@@ -525,11 +562,11 @@ paint();
 // detail
 const dt=$('dt'),dov=$('dov'),lb=$('lb');let cur=null,dq=1,stack=[];
 const fmtP=p=>fmt(p)+" <i>so'm</i>";
-function setAdd(flip){const it=ITEMS[cur];if(!it)return;const q=cart[cur]||0;const box=$('dact');
-  box.innerHTML=q?`<div class="st"><button data-a="-" data-id="${cur}" aria-label="Kamaytirish">${MINUS}</button><span>${q}</span><button data-a="+" data-id="${cur}" aria-label="Qo'shish">${PLUS}</button></div><button class="go" id="dcart">Savatcha · ${fmt(calc().tot)} so'm</button>`
-    :`<button class="go" data-a="+" data-id="${cur}">Savatchaga qo'shish — ${fmt(it.p)} so'm</button>`;
-  if(flip)[...box.children].forEach(c=>c.classList.add('in'));else if(q&&flip===false){const sp=box.querySelector('.st span');sp&&sp.classList.add('bump')}}
-function openD(id){const it=ITEMS[id];if(!it)return;cur=id;
+function setAdd(){const it=ITEMS[cur];if(!it)return;const q=cart[cur]||0;const box=$('dact');let cp=box.querySelector('.cp');
+  if(!cp){box.innerHTML=cpHTML(cur,q,`Savatchaga qo'shish · ${fmt(it.p)} so'm`)+'<button class="go" id="dcart"></button>';cp=box.querySelector('.cp');box.classList.toggle('on',q>0);requestAnimationFrame(()=>{if(!cp.classList.contains('on'))layCp(cp)})}
+  else{if(!cp.classList.contains('on'))layCp(cp);box.classList.toggle('on',q>0);setCp(cp,q)}
+  $('dcart').textContent=`Savatcha · ${fmt(calc().tot)}`;}
+function openD(id){const it=ITEMS[id];if(!it)return;cur=id;$('dact').innerHTML='';
   const d=$('dimg');
   if(it.img){d.className='img';d.removeAttribute('style');d.innerHTML=`<img src="img/${it.img}.jpg" alt="${esc(it.n)}"><button class="x" data-close aria-label="Yopish">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button><span class="zm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Kattalashtirish</span>`;}
   else{d.className='img tile';d.style.cssText=`--t1:${it.tile[0]};--t2:${it.tile[1]}`;d.innerHTML=(ICON[it.ic]||ICON.cold)+`<button class="x" data-close aria-label="Yopish">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button>`;}
@@ -669,9 +706,9 @@ addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},
 // (bottom tab bar removed)
 function setTB(){}
 const _closeS=closeS;
-addEventListener('resize',()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false)});
+addEventListener('resize',()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false);document.querySelectorAll('.cp:not(.on)').forEach(layCp)});
 spy();
-document.fonts&&document.fonts.ready.then(()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false)});
+document.fonts&&document.fonts.ready.then(()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false);document.querySelectorAll('.cp:not(.on)').forEach(layCp)});
 
 // installable app (PWA)
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
