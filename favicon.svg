@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Majnuntol Osti">
+    <circle cx="32" cy="32" r="32" fill="#bd8250"/>
+    <path d="M32 8c-1.6 6.4-5.4 10.7-11.4 13 6 2.3 9.8 6.6 11.4 13 1.6-6.4 5.4-10.7 11.4-13-6-2.3-9.8-6.6-11.4-13z"
+          fill="#fbf6ea" opacity=".55"/>
+    <text x="32" y="47" text-anchor="middle"
+          font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#fbf6ea">M</text>
+</svg>
