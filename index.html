@@ -22,7 +22,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .tap.pr{transform:scale(.96)}
 button.pr,.tabs a.pr{transform:scale(.92)}
 button,.tabs a{transition:transform .16s cubic-bezier(.3,.7,.4,1),background-color .2s,color .2s}
-html{scroll-behavior:smooth;scroll-padding-top:128px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
 body{font:16px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:110px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 img{display:block;max-width:100%}
@@ -550,10 +550,24 @@ function swipe(el,scroller,onClose){let y0=0,dy=0,on=false,t0=0;
 swipe(dt,()=>dt,()=>back());
 swipe(sheet,()=>sheet.querySelector('.sb'),()=>closeS());
 
-// active tab
-const links=[...tabs.querySelectorAll('a')];
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.id===e.target.id));const a=tabs.querySelector('.on');if(a)tabs.scrollTo({left:a.offsetLeft-16,behavior:'smooth'})}},{rootMargin:'-140px 0px -60% 0px'});
-document.querySelectorAll('section').forEach(s=>io.observe(s));
+// category tabs: instant highlight + precise scroll + light scroll-spy
+const links=[...tabs.querySelectorAll('a')];const secs=[...document.querySelectorAll('main section')];
+const navEl=document.querySelector('nav');let curTab='',lock=0;
+function setTab(id,smooth){if(id===curTab)return;curTab=id;
+  for(const l of links)l.classList.toggle('on',l.dataset.id===id);
+  const a=links.find(l=>l.dataset.id===id);if(a){const x=a.offsetLeft-(tabs.clientWidth-a.offsetWidth)/2;tabs.scrollTo({left:x,behavior:smooth?'smooth':'auto'})}}
+const offTop=()=>navEl.getBoundingClientRect().height+10;
+tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+  const sec=document.getElementById(a.dataset.id);if(!sec)return;setTab(a.dataset.id,true);
+  const y=sec.getBoundingClientRect().top+scrollY-offTop()+2;
+  lock=Date.now()+900;window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});});
+addEventListener('scrollend',()=>{lock=0;spy()});
+let tick=false;
+function spy(){tick=false;if(Date.now()<lock)return;const line=offTop()+40;let id=secs[0]&&secs[0].id;
+  for(const s of secs){if(s.classList.contains('hidden'))continue;if(s.getBoundingClientRect().top-line<=0)id=s.id;else break}
+  if(id)setTab(id,true)}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
+spy();
 
 // search
 $('q').addEventListener('input',e=>{
