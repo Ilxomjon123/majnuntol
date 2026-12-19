@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Majnuntol Osti — Menyu</title>
+<meta name="claude:search" content="Onlayn restoran menyusi: taomlar, fast food, ichimliklar, choylar va shirinliklar narxlari bilan. Mehmon QR kodni skanerlab, bo'limlar bo'yicha varaqlaydi yoki taom qidiradi. Krem fon, yashil sarlavha, to'q sariq va qizil narx yorliqlari. QR menyu, elektron menyu.">
+<meta name="theme-color" content="#1e4b43">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f3ea; --card:#fffdf8; --ink:#2a2420; --muted:#7a6f63;
+  --green:#1e4b43; --orange:#d9772b; --red:#b8402e; --teal:#2b6b66; --line:#ead9c2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto}
+header{
+  text-align:center;padding:34px 20px 22px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 0 0,rgba(43,107,102,.18) 0 60px,transparent 61px),
+    radial-gradient(circle at 100% 0,rgba(217,119,43,.18) 0 60px,transparent 61px),
+    var(--bg);
+}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;
+  background:repeating-linear-gradient(90deg,var(--teal) 0 14px,var(--orange) 14px 28px,var(--red) 28px 42px);opacity:.85}
+.logo{font-weight:800;color:var(--green);line-height:.95;letter-spacing:-.5px}
+.logo .a{font-size:40px;display:block}
+.logo .b{font-size:46px;display:block}
+.logo .b::before,.logo .b::after{content:"❦";font-size:22px;color:var(--orange);vertical-align:middle;margin:0 10px}
+.tag{margin-top:10px;font-size:13px;color:var(--muted);font-weight:500}
+.promo{margin:16px auto 0;display:inline-flex;gap:8px;align-items:center;background:var(--teal);color:#fff;
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:600}
+.promo b{background:#fff;color:var(--teal);border-radius:999px;padding:2px 7px;font-size:11px}
+
+nav{position:sticky;top:0;z-index:10;background:rgba(248,243,234,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.search{padding:10px 14px 4px}
+.search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px 11px 38px;font:inherit;font-size:15px;color:var(--ink);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%237a6f63' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center}
+.search input:focus{outline:2px solid var(--orange);outline-offset:-1px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;font-size:13px;font-weight:600;color:var(--green);border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:999px;white-space:nowrap}
+.tabs a.on{background:var(--green);color:#fff;border-color:var(--green)}
+
+main{padding:8px 14px 30px}
+section{margin-top:22px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sec-h h2{font-size:15px;font-weight:800;letter-spacing:.6px;color:#fff;background:var(--c,var(--orange));padding:7px 16px;border-radius:999px;text-transform:uppercase}
+.sec-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.card img{display:block;width:100%;max-height:200px;object-fit:contain;background:#f6efe3;padding:8px 0}
+.sub{padding:12px 16px 2px;font-size:13px;font-weight:700;color:var(--orange)}
+ul{list-style:none;padding:6px 16px 10px}
+li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+li:last-child{border-bottom:0}
+.n{font-size:15px;font-weight:500}
+.n small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.dots{flex:1}
+.p{flex:none;font-size:13.5px;font-weight:700;color:#fff;background:var(--c,var(--orange));border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+
+.info{margin-top:28px;display:grid;gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.5}
+.box.g{background:var(--teal);color:#fff;border-color:var(--teal)}
+.box h3{font-size:13px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;color:var(--red)}
+.box.g h3{color:#fff}
+.box p+p{margin-top:6px}
+.call{display:block;text-align:center;margin-top:10px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:14px;font-size:15px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 0 30px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="logo"><span class="a">Majnuntol</span><span class="b">Osti</span></div>
+  <div class="tag">Narxlar so'mda · Xizmat haqi 10% (Rotan 15%)</div>
+  <div class="promo"><b>−10%</b> Instagram storisda bizni belgilang</div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <div class="search"><input id="q" type="search" placeholder="Taom qidirish…" autocomplete="off"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</nav>
+
+<main class="wrap" id="menu"></main>
+
+<div class="wrap" style="padding:0 14px">
+  <div class="info">
+    <div class="box g"><h3>Chegirma</h3>Instagram orqali o'z storisingizga bizni belgilang va 10% chegirma oling.</div>
+    <div class="box">
+      <h3>Qoidalarimiz</h3>
+      <p>Maskanimizda sizga yoqmagan taom yoki xizmat bo'lsa, pul olinmaydi.</p>
+      <p>Pista chaqish va karta o'ynash taqiqlanadi.</p>
+      <p>Maskanimizga tashqaridan ovqat olib kirilsa, hisobga 100 000 so'm qo'shiladi.</p>
+      <p>Xizmat narxi 10% (Rotan 15%).</p>
+    </div>
+    <div class="box">
+      <h3>Taklif va murojaatlar</h3>
+      <a class="call" href="tel:+998909729111">90 972 91 11</a>
+    </div>
+  </div>
+  <footer>Majnuntol Osti · Yoqimli ishtaha!</footer>
+</div>
+
+<script>
+const C={o:'var(--orange)',r:'var(--red)',t:'var(--teal)'};
+const M=[
+ {id:'taomlar',t:'Taomlarimiz',c:C.o,img:'taom.jpg',items:[['Kofte set',60000],['Qanot set',55000],['Tovuq bedro set',60000],['Mercimek',25000],['Menemen',38000]]},
+ {id:'salatlar',t:'Salatlarimiz',c:C.o,img:'salat.jpg',items:[['Mujskoy kapriz',35000],['Sezar',40000],['Choban',25000],['Svejiy',25000]]},
+ {id:'shashlik',t:'Shashliklar',c:C.t,img:'shashlik.jpg',items:[['Jaz',22000],['Qiyma',17000],['Tovuq',17000],['Qanot',17000],['Sabzavot',10000]]},
+ {id:'mangal',t:'Mangal setlar',c:C.t,img:'mangal.jpg',items:[['2 kishilik',195000],['4 kishilik',330000],['6 kishilik',495000]]},
+ {id:'mini',t:'Mini burgerlar',c:C.t,img:'mini.jpg',items:[['Mini burgerlar',70000],['Mini chizburgerlar',80000]]},
+ {id:'pitsa',t:'Pitsalar',c:C.r,img:'pitsa.jpg',items:[['Pishloqli',80000],['Assorti',100000],['Tovuqli',90000],['Pepperoni',100000],['Majnuntol osti','Achchiq',90000],['Donar pitsa',105000]]},
+ {id:'pide',t:'Pidelar',c:C.r,img:'pide.jpg',items:[['Pishloqli',35000],['Fistashkali',45000],['Sabzavotli',40000],['Go\'shtli',55000]]},
+ {id:'tost',t:'Tosterlar',c:C.r,img:'tost.jpg',items:[['Tost standart',38000],['Tost 2x',48000],['Tost pishloqli',30000]]},
+ {id:'burger',t:'Burgerlar',c:C.r,img:'burger.jpg',items:[['Gamburger',38000],['Gamburger 2x',48000],['Chizburger',45000],['Chizburger 2x',58000],['Chicken burger',32000],['Chicken chiz',37000]]},
+ {id:'lavash',t:'Lavashlar',c:C.r,img:'lavash.jpg',items:[['Lavash klassik',40000],['Lavash pishloqli',43000],['Tandir lavash',42000],['Tandir lavash pishloqli',45000]]},
+ {id:'snek',t:'Sneklarimiz',c:C.r,img:'snek.jpg',items:[['Fri',22000],['Fri 2x',40000],['Jaydari Fri',22000],['Tovuq Strips','3 dona',28000]]},
+ {id:'salqin',t:'Salqin ichimliklar',c:C.o,groups:[
+   ['Milksheyklar',[['Klassik',30000],['Qulupnay',30000],['Banan',30000],['Oreo',30000],['Snickers',30000],['Bounty',30000]]],
+   ['Moxitolar',[['Klassik',30000],['Malina',30000],['Apelsin',30000],['Qulupnay',30000],['O\'rmon meva',30000],['Tarxun',30000],['Kivi',30000]]]]},
+ {id:'turk',t:'Turkcha choylar',c:C.r,img:'turk.jpg',items:[['Choynak kichik',40000],['Choynak standart',50000],['Samovar',95000]]},
+ {id:'ozgacha',t:'O\'zgacha choylar',c:C.o,items:[['Oblepihali',40000],['Malinali',40000],['Limonli',25000],['Qulupnayli',40000],['Imbirli',40000],['Sitrusli',40000],['Jasminli',40000],['Majnuntolosti maxsus choyi',65000]]},
+ {id:'shirin',t:'Shirinliklar',c:C.o,img:'shirin.jpg',groups:[
+   ['Desertlar',[['Dubay ball',55000],['San sebastian',48000],['San sebastian fistashkali',55000],['Trilichi',35000],['Trilichi fistashka',40000],['Pechenka',23000],['Orex oq',20000],['Orex qora',25000]]],
+   ['Pahlava',[['Hovuch',32000],['Klassik',15000],['Do\'lma',20000],['Sutli',18000],['Midye',18000],['Choco Midye',18000],['Shobiyet',18000]]]]},
+ {id:'vafli',t:'Vaflilar',c:C.r,img:'vafli.jpg',items:[['Shokoladli',44000],['Bananli',58000],['Qulupnayli',58000],['Mevali MIX 1',78000],['Mevali MIX 2',88000],['Fondyu',99000],['Ajabsanda',109000]]},
+ {id:'muz',t:'Muzqaymoqlar',c:C.r,img:'muz.jpg',groups:[
+   ['Muzqaymoq',[['Muzqaymoq','170 g',15000],['Mevali muzqaymoq','170 g',25000],['Zavod muzqaymoq','1 ta sharik',10000]]],
+   ['Qo\'shimchalar',[['Muzqaymoq','1 ta sharik',10000],['Qo\'shimcha shokolad',15000],['Mevali assorti',65000]]]]}
+];
+const fmt=n=>n.toLocaleString('ru-RU').replace(/\u00a0|,/g,' ');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const li=it=>{const [n,a,b]=it;const note=typeof a==='string'?a:null;const p=note?b:a;
+  return `<li data-s="${esc((n+' '+(note||'')).toLowerCase())}"><span class="n">${esc(n)}${note?`<small>${esc(note)}</small>`:''}</span><span class="dots"></span><span class="p">${fmt(p)}</span></li>`};
+const menu=document.getElementById('menu'),tabs=document.getElementById('tabs');
+menu.innerHTML=M.map(s=>`<section id="${s.id}" style="--c:${s.c}"><div class="sec-h"><h2>${esc(s.t)}</h2></div><div class="card">
+ ${s.img?`<img src="${s.img}" alt="${esc(s.t)}" loading="lazy">`:''}
+ ${s.items?`<ul>${s.items.map(li).join('')}</ul>`:s.groups.map(g=>`<div class="grp"><div class="sub">${esc(g[0])}</div><ul>${g[1].map(li).join('')}</ul></div>`).join('')}
+</div></section>`).join('')+'<div class="empty hidden" id="empty">Hech narsa topilmadi</div>';
+tabs.innerHTML=M.map(s=>`<a href="#${s.id}" data-id="${s.id}">${esc(s.t)}</a>`).join('');
+
+// active tab on scroll
+const links=[...tabs.querySelectorAll('a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.id===e.target.id));
+  const a=tabs.querySelector('.on'); if(a) tabs.scrollTo({left:a.offsetLeft-14,behavior:'smooth'});}})},{rootMargin:'-130px 0px -65% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+// search
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();let any=false;
+  document.querySelectorAll('section').forEach(sec=>{
+    let secHit=false; const titleHit=q && sec.querySelector('h2').textContent.toLowerCase().includes(q);
+    sec.querySelectorAll('li').forEach(l=>{const h=!q||titleHit||l.dataset.s.includes(q);l.classList.toggle('hidden',!h);if(h)secHit=true});
+    sec.querySelectorAll('.grp').forEach(g=>g.classList.toggle('hidden',!g.querySelector('li:not(.hidden)')));
+    sec.classList.toggle('hidden',!secHit); const img=sec.querySelector('img'); if(img) img.classList.toggle('hidden',!!q&&!titleHit);
+    if(secHit)any=true;
+  });
+  document.getElementById('empty').classList.toggle('hidden',any);
+});
+</script>
+</body>
+</html>
