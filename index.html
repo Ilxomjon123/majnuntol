@@ -219,62 +219,10 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 .go{width:100%;margin-top:12px;background:var(--tint);color:#fff;font-weight:600;font-size:17px;height:52px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(226,117,43,.3)}
 .clr{width:100%;margin-top:4px;color:var(--tint);font-weight:500;font-size:16px;height:42px}
 
-/* feedback */
-.chip.fbopen{color:var(--green);font-weight:700}
-.fbbox{display:flex;flex-direction:column;gap:6px}
-.fbbox .go{margin-top:8px;height:46px;font-size:16px}
-.fbs{z-index:42}
-.fbcard{background:var(--card);border-radius:18px;padding:16px 14px}
-.stars{display:flex;justify-content:center;gap:6px}
-.stars button{width:50px;height:50px;display:grid;place-items:center;border-radius:50%}
-.stars svg{width:40px;height:40px;fill:rgba(118,118,128,.2);stroke:none;transition:fill .25s,transform .5s var(--spring)}
-.stars button.on svg{fill:#ffb020;filter:drop-shadow(0 3px 6px rgba(255,160,0,.35))}
-.stars button.pop svg{animation:starpop .55s var(--spring) both}
-@keyframes starpop{0%{transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
-.rlbl{text-align:center;margin-top:6px;font-weight:600;color:var(--sec);font-size:15px;transition:color .2s}
-.rlbl.on{color:var(--ink)}
-.fbq{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.02em;margin:16px 4px 8px}
-.tags{display:flex;flex-wrap:wrap;gap:8px}
-.tags button{padding:8px 13px;border-radius:999px;background:var(--card);font-size:14.5px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background-color .25s,color .25s,transform .45s var(--spring)}
-.tags button[aria-pressed=true]{background:var(--green);color:#fff}
-.fields{margin-top:14px;display:grid;gap:8px;padding:10px}
-.fields textarea,.fields input{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);resize:none;-webkit-appearance:none;appearance:none}
-.fields textarea:focus,.fields input:focus{outline:2px solid var(--tint);outline-offset:-1px;background:#fff}
-.fields .two{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
-.fields .two input:last-child{text-align:center}
-.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
-#fbsend{margin-top:16px}
-#fbsend:disabled{opacity:.45;box-shadow:none}
-#fbsend.busy{pointer-events:none;opacity:.7}
-.fbnote{text-align:center;color:var(--sec);font-size:13px;margin:10px 0 calc(8px + var(--sb))}
-.fbnote.err{color:#d70015}
-.fbnote a{color:var(--tint);font-weight:600}
-.fbdone{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 24px calc(28px + var(--sb))}
-.fbs.done .sb{display:none}.fbs.done .fbdone{display:flex}
-.fbdone b{font-size:24px;font-weight:700;margin-top:6px}
-.fbdone span{color:var(--sec);font-size:15px;max-width:280px}
-.fbdone .go{margin-top:16px;width:auto;padding:0 28px}
-.tick svg{width:84px;height:84px;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tick circle{stroke:#34c759;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151}
-.tick path{stroke:#34c759;stroke-width:4;stroke-dasharray:36;stroke-dashoffset:36}
-.fbs.done .tick circle{animation:draw .6s var(--ease) forwards}
-.fbs.done .tick path{animation:draw .45s var(--ease) .45s forwards}
-.fbs.done .tick{animation:jel .8s cubic-bezier(.3,.7,.3,1) .5s}
-@keyframes draw{to{stroke-dashoffset:0}}
-
-.links{display:grid;gap:8px}
-.links a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15.5px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.box .links a{background:var(--bg)}
-.links a>svg:first-child{width:22px;height:22px;color:var(--tint);flex:none}
-.links a span{flex:1;line-height:1.2}
-.links a small{display:block;font-weight:500;color:var(--sec);font-size:13px;margin-top:2px}
-.links a .ch{width:16px;height:16px;color:var(--ter)}
-.links a:last-child{background:var(--green);color:#fff}
-.links a:last-child>svg:first-child{color:#f3b47e}
-.links a:last-child small{color:rgba(255,255,255,.7)}
-.links a:last-child .ch{color:rgba(255,255,255,.5)}
-.fbs .links{margin-bottom:calc(10px + var(--sb))}
-.fbnote{margin-bottom:6px}
+.chip.fbopen{color:var(--green);font-weight:700;text-decoration:none}
+.box.site{display:block;text-decoration:none;color:inherit}
+.box.site .lnk{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:700;color:var(--tint)}
+.box.site .lnk svg{width:16px;height:16px}
 
 /* empty cart */
 .cempty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 18px;gap:6px}
@@ -400,7 +348,7 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
   <div class="chips">
     <div class="chip"><b>−10%</b> Instagram storisda bizni belgilang</div>
     <div class="chip">Yoqmasa — pul olinmaydi</div>
-    <button class="chip fbopen" type="button">★ Fikr qoldirish</button>
+    <a class="chip fbopen" href="https://majnuntolosti.uz/jump-link" target="_blank" rel="noopener">★ Fikr va taklif</a>
   </div>
 </header>
 
@@ -419,15 +367,12 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 <div class="wrap" id="info">
   <div class="info">
     <div class="box g"><h4>10% chegirma</h4>Instagram'da o'z storisingizga bizni belgilang va 10% chegirma oling.</div>
-    <div class="box fbbox"><h4>Fikringiz biz uchun muhim</h4><p>Taom va xizmatni baholang — fikringiz to'g'ridan-to'g'ri rahbariyatga boradi.</p><button class="go fbopen" type="button">Fikr qoldirish</button></div>
     <div class="box"><h4>Qoidalarimiz</h4>
       <p>Sizga yoqmagan taom yoki xizmat uchun pul olinmaydi.</p>
       <p>Pista chaqish va karta o'ynash taqiqlanadi.</p>
       <p>Tashqaridan ovqat olib kirilsa, hisobga 100 000 so'm qo'shiladi.</p>
     </div>
-    <div class="box"><h4>Taklif va shikoyat</h4><div class="links">
-      <a href="https://t.me/janobjadid" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L19 7l-8 8 .5 5 3-3.5L19 20l2-16Z"/></svg><span>Telegram orqali yozish</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
-      <a href="tel:+998909729111"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Biz bilan bog'lanish<small>+998 90 972 91 11</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
+    <a class="box site" href="https://majnuntolosti.uz/jump-link" target="_blank" rel="noopener"><h4>Fikr, taklif va shikoyat</h4><p>Taom va xizmat haqidagi fikringizni majnuntolosti.uz saytida qoldiring.</p><span class="lnk">majnuntolosti.uz <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
   </div>
   <footer>Majnuntol Osti · Yoqimli ishtaha!</footer>
 </div>
@@ -496,37 +441,6 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
   </div>
 </div>
 <div class="lb" id="lb"><div class="bg" id="lbbg"></div><button class="x" id="lbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="wrapi"><img id="lbi" alt=""></div><div class="cap">Ikki marta bosing yoki ikki barmoq bilan kattalashtiring · Pastga suring — yopiladi</div></div>
-<div class="ov" id="fov"></div>
-<div class="sheet fbs" id="fbs" role="dialog" aria-modal="true" aria-labelledby="fbt">
-  <div class="grab"></div>
-  <div class="sh"><h5 id="fbt">Fikr qoldirish</h5><button class="x" id="fbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <form class="sb" id="fbf" novalidate>
-    <div class="fbcard">
-      <div class="stars" id="stars" role="radiogroup" aria-label="Baho"><button type="button" role="radio" aria-checked="false" aria-label="1 yulduz" data-r="1"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.37L12 17.05 6.31 20.22l1.27-6.37-4.78-4.4 6.45-.75z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="2 yulduz" data-r="2"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.37L12 17.05 6.31 20.22l1.27-6.37-4.78-4.4 6.45-.75z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="3 yulduz" data-r="3"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.37L12 17.05 6.31 20.22l1.27-6.37-4.78-4.4 6.45-.75z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="4 yulduz" data-r="4"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.37L12 17.05 6.31 20.22l1.27-6.37-4.78-4.4 6.45-.75z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="5 yulduz" data-r="5"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.37L12 17.05 6.31 20.22l1.27-6.37-4.78-4.4 6.45-.75z"/></svg></button></div>
-      <div class="rlbl" id="rlbl">Bahoni tanlang</div>
-    </div>
-    <div class="fbq">Nima yoqdi yoki yoqmadi?</div>
-    <div class="tags" id="tags"><button type="button" aria-pressed="false">Mazali taom</button><button type="button" aria-pressed="false">Tez xizmat</button><button type="button" aria-pressed="false">Xushmuomala ofitsiant</button><button type="button" aria-pressed="false">Tozalik</button><button type="button" aria-pressed="false">Muhit</button><button type="button" aria-pressed="false">Narxlar</button><button type="button" aria-pressed="false">Uzoq kutish</button><button type="button" aria-pressed="false">Taom sovuq edi</button></div>
-    <div class="fbcard fields">
-      <textarea id="fbtext" rows="3" maxlength="1000" placeholder="Izoh yozing (ixtiyoriy)"></textarea>
-      <div class="two"><input id="fbname" type="text" maxlength="60" placeholder="Ismingiz" autocomplete="name"><input id="fbtbl" type="text" inputmode="numeric" maxlength="4" placeholder="Stol №"></div>
-      <input id="fbphone" type="tel" maxlength="20" placeholder="Telefon (javob olish uchun, ixtiyoriy)" autocomplete="tel">
-      <input id="fbweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-    </div>
-    <button class="go" id="fbsend" type="submit" disabled>Yuborish</button>
-    <p class="fbnote" id="fbnote">Fikringiz Majnuntol Osti rahbariyatiga yuboriladi.</p>
-    <div class="fbq">Taklif va shikoyat</div>
-    <div class="links">
-      <a href="https://t.me/janobjadid" target="_blank" rel="noopener" id="fbtg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L19 7l-8 8 .5 5 3-3.5L19 20l2-16Z"/></svg><span>Telegram orqali yozish</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
-      <a href="tel:+998909729111"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Biz bilan bog'lanish<small>+998 90 972 91 11</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
-    </div>
-  </form>
-  <div class="fbdone" id="fbdone">
-    <div class="tick"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
-    <b>Rahmat!</b><span>Fikringiz qabul qilindi. Biz uni albatta o'qib chiqamiz.</span>
-    <button class="go" id="fbok" type="button">Menyuga qaytish</button>
-  </div>
-</div>
 <div class="al" id="al" role="alertdialog" aria-modal="true" aria-labelledby="alt"><div class="alb"><b id="alt"></b><p id="alm"></p><div class="alr"><button id="alno">Bekor qilish</button><button id="alok" class="dan">OK</button></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -683,7 +597,7 @@ function openL(){const it=ITEMS[cur];if(!it||!it.img)return;$('lbi').src=`img/${
 function closeL(){lb.classList.remove('show');}
 // back button closes layers
 function push(k){stack.push(k);try{history.pushState({k},'')}catch(e){}}
-function closeTop(){const k=stack.pop();if(k==='l')closeL();else if(k==='d')closeD();else if(k==='f')closeFB();}
+function closeTop(){const k=stack.pop();if(k==='l')closeL();else if(k==='d')closeD();}
 addEventListener('popstate',()=>closeTop());
 const back=()=>{if(stack.length){try{history.back()}catch(e){closeTop()}}};
 menu.addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const c=e.target.closest('.item');if(c)openD(c.dataset.id)});
@@ -809,37 +723,6 @@ function spy(){tick=false;
   if(id)setTab(id,'spy')}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
 
-// guest feedback → Telegram (via Cloudflare Worker deployed by GitHub Action)
-{const fbs=$('fbs'),fov=$('fov'),stars=[...document.querySelectorAll('#stars button')];let rating=0;
- const LBL=['','Juda yomon','Yomon','O\'rtacha','Yaxshi','A\'lo!'];
- const setR=(r,anim)=>{rating=r;stars.forEach((b,i)=>{const on=i<r;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(i===r-1));
-   if(anim&&on){b.classList.remove('pop');void b.offsetWidth;b.style.setProperty('--d',i*45+'ms');b.querySelector('svg').style.animationDelay=(i*45)+'ms';b.classList.add('pop')}});
-   $('rlbl').textContent=r?LBL[r]:'Bahoni tanlang';$('rlbl').classList.toggle('on',!!r);$('fbsend').disabled=!r};
- stars.forEach(b=>b.addEventListener('click',()=>{setR(+b.dataset.r,true);buzz()}));
- $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
- $('fbtbl').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
- const reset=()=>{setR(0);document.querySelectorAll('#tags button').forEach(b=>b.setAttribute('aria-pressed','false'));['fbtext','fbname','fbphone','fbweb'].forEach(i=>$(i).value='');
-   fbs.classList.remove('done');$('fbnote').className='fbnote';$('fbnote').textContent='Fikringiz Majnuntol Osti rahbariyatiga yuboriladi.';$('fbsend').classList.remove('busy');$('fbsend').textContent='Yuborish'};
- window.openFB=()=>{if(fbs.classList.contains('done'))reset();$('fbtbl').value=$('fbtbl').value||table||'';fbs.classList.add('show');fov.classList.add('show');document.body.style.overflow='hidden';push('f')};
- window.closeFB=()=>{fbs.classList.remove('show');fov.classList.remove('show');if(!sheet.classList.contains('show')&&!dt.classList.contains('show'))document.body.style.overflow=''};
- document.querySelectorAll('.fbopen').forEach(b=>b.addEventListener('click',openFB));
- $('fbx').onclick=back;fov.onclick=back;$('fbok').onclick=back;
- swipe(fbs,()=>$('fbf'),()=>back());
- let EP=null;const ep=async()=>{if(EP!==null)return EP;try{const r=await fetch('fb.json',{cache:'no-store'});EP=r.ok?((await r.json()).url||''):''}catch(e){EP=''}return EP};
- ep();
- $('fbf').addEventListener('submit',async e=>{e.preventDefault();if(!rating)return;
-   const data={rating,tags:[...document.querySelectorAll('#tags button[aria-pressed=true]')].map(b=>b.textContent),text:$('fbtext').value.trim(),
-     name:$('fbname').value.trim(),phone:$('fbphone').value.trim(),table:$('fbtbl').value.trim(),website:$('fbweb').value};
-   const btn=$('fbsend');btn.classList.add('busy');btn.textContent='Yuborilmoqda…';const note=$('fbnote');note.className='fbnote';
-   const url=await ep();let ok=false;
-   if(url){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});ok=r.ok}catch(err){ok=false}}
-   if(ok){fbs.classList.add('done');buzz();return}
-   btn.classList.remove('busy');btn.textContent='Qayta yuborish';
-   const body=`Majnuntol Osti — fikr\n${'★'.repeat(rating)}${'☆'.repeat(5-rating)} (${rating}/5)`+(data.table?`\nStol: ${data.table}`:'')+(data.tags.length?`\n${data.tags.join(', ')}`:'')+(data.text?`\n${data.text}`:'')+(data.name?`\n${data.name}`:'');
-   let copied=false;try{await navigator.clipboard.writeText(body);copied=true}catch(err){}
-   note.classList.add('err');note.innerHTML=(url?'Yuborib bo\'lmadi. ':'')+(copied?'Matn nusxalandi — ':'')+`<a href="https://t.me/janobjadid" target="_blank" rel="noopener">Telegram orqali yuboring</a> yoki <a href="sms:+998909729111?body=${encodeURIComponent(body)}">SMS</a>`;
- });
-}
 // (bottom tab bar removed)
 function setTB(){}
 const _closeS=closeS;
