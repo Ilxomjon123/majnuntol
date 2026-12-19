@@ -60,7 +60,9 @@ button.tap.pr{transform:scale(.9)}
 .lt{padding-top:calc(48px + var(--st))}
 .lt .cap{font-size:13px;font-weight:600;color:var(--tint)}
 .lt h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin-top:2px}
-.lt h1 span{color:var(--green2)}
+.lt h1 .logo{display:block;height:auto;width:min(62vw,250px);margin:6px 0 2px -2px}
+.topbar b img{height:22px;width:auto;display:block}
+.topbar b{padding:7px 14px!important}
 .lt .sub{color:var(--sec);font-size:15px;margin-top:4px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
 .chips::-webkit-scrollbar{display:none}
@@ -331,11 +333,11 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 </head>
 <body>
 
-<div class="topbar" id="topbar"><b>Majnuntol Osti</b></div>
+<div class="topbar" id="topbar"><b><img src="logo-light.png" alt="Majnuntol Osti"></b></div>
 
 <header class="lt wrap">
   <div class="cap">Menyu</div>
-  <h1>Majnuntol <span>Osti</span></h1>
+  <h1><img class="logo" src="logo-light.png" alt="Majnuntol Osti" width="707" height="234"></h1>
   <div class="sub">Narxlar so'mda · Xizmat haqi 10%</div>
   <div class="chips">
     <div class="chip"><b>−10%</b> Instagram storisda bizni belgilang</div>
@@ -404,7 +406,7 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 
 <div class="wv" id="wv" role="dialog" aria-modal="true" aria-label="Buyurtma">
   <div class="in">
-    <div class="top"><h6>MAJNUNTOL OSTI · BUYURTMA</h6><button class="x" id="wclose" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="top"><h6><img src="logo-dark.png" alt="Majnuntol Osti" style="height:30px;width:auto;display:block;opacity:.95"></h6><button class="x" id="wclose" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <span class="rcv">Mijoz buyurtmasi</span>
     <div class="tbl" id="wt">Stol —</div>
     <div class="time" id="wtime"></div>
