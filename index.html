@@ -215,6 +215,15 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 .go{width:100%;margin-top:12px;background:var(--tint);color:#fff;font-weight:600;font-size:17px;height:52px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(226,117,43,.3)}
 .clr{width:100%;margin-top:4px;color:var(--tint);font-weight:500;font-size:16px;height:42px}
 
+/* empty cart */
+.cempty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 18px;gap:6px}
+.cempty svg{width:54px;height:54px;color:var(--ter);margin-bottom:4px}
+.cempty b{font-size:19px;font-weight:700}
+.cempty span{font-size:14.5px;color:var(--sec);max-width:260px}
+.cempty .go{margin-top:14px;width:auto;padding:0 26px;height:46px;font-size:16px}
+.sheet.isempty .opts,.sheet.isempty .sum{display:none}
+.sheet.isempty .sb{padding-bottom:calc(20px + var(--sb))}
+
 /* detail */
 .dt{z-index:45;max-height:94vh;overflow-y:auto;background:rgba(250,249,246,.92)}
 .dt .img{position:relative;aspect-ratio:4/3;background:#f6f3ee;cursor:zoom-in;border-radius:34px 34px 0 0;overflow:hidden}
@@ -511,8 +520,8 @@ var paint=function(){
   $('cl').innerHTML=keys.length?keys.map(k=>{const it=ITEMS[k];
     const th=it.img?`<img src="img/${it.img}.jpg" alt="">`:`<div class="tn" style="--t1:${it.tile[0]};--t2:${it.tile[1]}"></div>`;
     return `<div class="ci">${th}<div class="d"><b>${esc(it.n)}</b><small>${fmt(it.p*cart[k])} so'm</small></div>${ctl(k)}</div>`}).join('')
-    :'<div class="empty" style="padding:30px 0">Savatcha bo\'sh</div>';
-  $('go').disabled=!keys.length;$('go').style.opacity=keys.length?1:.5;
+    :`<div class="cempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><b>Savatcha bo'sh</b><span>Menyudan taom tanlab, «Qo'shish» tugmasini bosing</span><button class="go" id="tomenu">Menyuga qaytish</button></div>`;
+  sheet.classList.toggle('isempty',!keys.length);const tm=$('tomenu');if(tm)tm.onclick=()=>closeS();
   save();
 };
 function change(id,d){const prev=cart[id]||0;const q=prev+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,99);paintCard(id,true);paint();
