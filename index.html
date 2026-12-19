@@ -79,6 +79,7 @@ nav.sc{box-shadow:0 .5px 0 var(--sep)}
 .track{position:relative;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill)}
 .tabs a{position:relative;z-index:1;flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;padding:7px 14px;border-radius:999px;white-space:nowrap;transition:color .3s}
 .tabs a.on{color:#fff}
+.ind.glide{transition:transform .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1)}
 .ind{position:absolute;left:0;top:3px;height:calc(100% - 6px);width:0;border-radius:999px;z-index:0;pointer-events:none;transform-origin:center;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--green);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.15),0 4px 12px rgba(20,56,47,.28)}
@@ -200,7 +201,13 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 .dt .act .st{height:52px}
 .dt .act .st button{width:48px;height:52px}
 .dt .act .st span{min-width:26px;font-size:18px}
-.dt .act .go{margin:0;flex:1}
+.dt .act .go{margin:0;flex:1;white-space:nowrap;padding:0 16px;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.dt .act>*{transform-origin:50% 50%}
+.dt .act>.in{animation:morph .55s var(--spring)}
+.dt .act>.st.in button:first-child{animation:slL .6s var(--spring)}
+.dt .act>.st.in button:last-child{animation:slR .6s var(--spring)}
+.dt .act .st{flex:none}
+.dt .act .go:only-child{flex:1}
 
 /* image viewer */
 .lb{position:fixed;inset:0;z-index:70;display:none;overflow:hidden;touch-action:none;overscroll-behavior:none}
@@ -243,6 +250,20 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 .wv .hint{margin-top:auto;padding-top:18px;text-align:center;opacity:.7;font-size:14px}
 .wv .menu{display:none;margin-top:14px;background:#fff;color:var(--green);font-weight:600;font-size:17px;height:52px;border-radius:999px;width:100%}
 .wv.recv .menu{display:block}
+
+/* iOS alert */
+.al{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s}
+.al.show{opacity:1;pointer-events:auto}
+.alb{width:min(280px,calc(100% - 60px));border-radius:22px;text-align:center;overflow:hidden;
+  background:rgba(246,244,240,.82);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 50px rgba(0,0,0,.2);transform:scale(1.12);opacity:0;transition:transform .45s var(--spring),opacity .2s}
+.al.show .alb{transform:none;opacity:1}
+.alb b{display:block;font-size:17px;font-weight:600;padding:20px 16px 4px}
+.alb p{font-size:13.5px;color:var(--sec);padding:0 18px 18px;line-height:1.35}
+.alr{display:flex;border-top:.5px solid var(--sep)}
+.alr button{flex:1;height:46px;font-size:17px;color:#0a84ff}
+.alr button+button{border-left:.5px solid var(--sep)}
+.alr .dan{color:#ff3b30;font-weight:600}
 
 /* toast */
 .toast{position:fixed;left:50%;top:calc(10px + var(--st));z-index:80;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;color:#fff;white-space:nowrap;
@@ -364,10 +385,11 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
     <h4 id="dn"></h4>
     <div class="nt" id="dnote"></div>
     <div class="pr" id="dp"></div>
-    <div class="act"><div class="st"><button id="dm" aria-label="Kamaytirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><span id="dq">1</span><button id="dpl" aria-label="Ko'paytirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><button class="go" id="dadd">Savatchaga qo'shish</button></div>
+    <div class="act" id="dact"></div>
   </div>
 </div>
 <div class="lb" id="lb"><div class="bg" id="lbbg"></div><button class="x" id="lbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="wrapi"><img id="lbi" alt=""></div><div class="cap">Ikki marta bosing yoki ikki barmoq bilan kattalashtiring · Pastga suring — yopiladi</div></div>
+<div class="al" id="al" role="alertdialog" aria-modal="true" aria-labelledby="alt"><div class="alb"><b id="alt"></b><p id="alm"></p><div class="alr"><button id="alno">Bekor qilish</button><button id="alok" class="dan">OK</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="qrcode.js"></script>
@@ -455,7 +477,8 @@ var paint=function(){
   $('go').disabled=!keys.length;$('go').style.opacity=keys.length?1:.5;
   save();
 };
-function change(id,d){const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,99);paintCard(id,true);paint();
+function change(id,d){const prev=cart[id]||0;const q=prev+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,99);paintCard(id,true);paint();
+  if(typeof dt!=='undefined'&&dt.classList.contains('show')&&id===cur)setAdd((prev>0)!==(q>0)?true:false);
   if(d>0&&q===1)toast(ITEMS[id].n+' qo\'shildi');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;change(b.dataset.id,b.dataset.a==='+'?1:-1)});
 
@@ -466,7 +489,10 @@ const closeS=()=>{sheet.classList.remove('show');ov.classList.remove('show');doc
 $('open').onclick=openS;bar.querySelector('.t').onclick=openS;$('close').onclick=closeS;ov.onclick=closeS;
 $('tbl').value=table;
 $('tbl').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');table=e.target.value;save()});
-$('clr').onclick=()=>{const ks=Object.keys(cart);cart={};ks.forEach(paintCard);paint()};
+function confirmBox(title,msg,okText,onOk){const al=$('al');$('alt').textContent=title;$('alm').textContent=msg;$('alok').textContent=okText;
+  al.classList.add('show');const close=()=>al.classList.remove('show');
+  $('alno').onclick=close;al.onclick=e=>{if(e.target===al)close()};$('alok').onclick=()=>{close();onOk()}}
+$('clr').onclick=()=>{if(!calc().cnt)return;confirmBox('Savatchani tozalaysizmi?','Tanlangan barcha taomlar savatchadan o\'chiriladi.','Tozalash',()=>{const ks=Object.keys(cart);cart={};ks.forEach(k=>paintCard(k,true));paint();toast('Savatcha tozalandi');setTimeout(closeS,250)})};
 const KEYS=Object.keys(ITEMS);
 function enc(){const t=Math.floor(Date.now()/60000).toString(36);
   const it=Object.keys(cart).map(k=>KEYS.indexOf(k).toString(36)+'.'+cart[k].toString(36)).join('_');
@@ -499,9 +525,11 @@ paint();
 // detail
 const dt=$('dt'),dov=$('dov'),lb=$('lb');let cur=null,dq=1,stack=[];
 const fmtP=p=>fmt(p)+" <i>so'm</i>";
-function setAdd(){const it=ITEMS[cur];const inC=cart[cur]||0;$('dq').textContent=dq;
-  $('dadd').textContent=(inC?'Savatchada '+inC+' ta · ':'')+(inC?'Yana qo\'shish':'Qo\'shish')+' — '+fmt(it.p*dq)+" so'm";}
-function openD(id){const it=ITEMS[id];if(!it)return;cur=id;dq=1;
+function setAdd(flip){const it=ITEMS[cur];if(!it)return;const q=cart[cur]||0;const box=$('dact');
+  box.innerHTML=q?`<div class="st"><button data-a="-" data-id="${cur}" aria-label="Kamaytirish">${MINUS}</button><span>${q}</span><button data-a="+" data-id="${cur}" aria-label="Qo'shish">${PLUS}</button></div><button class="go" id="dcart">Savatcha · ${fmt(calc().tot)} so'm</button>`
+    :`<button class="go" data-a="+" data-id="${cur}">Savatchaga qo'shish — ${fmt(it.p)} so'm</button>`;
+  if(flip)[...box.children].forEach(c=>c.classList.add('in'));else if(q&&flip===false){const sp=box.querySelector('.st span');sp&&sp.classList.add('bump')}}
+function openD(id){const it=ITEMS[id];if(!it)return;cur=id;
   const d=$('dimg');
   if(it.img){d.className='img';d.removeAttribute('style');d.innerHTML=`<img src="img/${it.img}.jpg" alt="${esc(it.n)}"><button class="x" data-close aria-label="Yopish">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button><span class="zm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Kattalashtirish</span>`;}
   else{d.className='img tile';d.style.cssText=`--t1:${it.tile[0]};--t2:${it.tile[1]}`;d.innerHTML=(ICON[it.ic]||ICON.cold)+`<button class="x" data-close aria-label="Yopish">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button>`;}
@@ -518,9 +546,7 @@ const back=()=>{if(stack.length){try{history.back()}catch(e){closeTop()}}};
 menu.addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const c=e.target.closest('.item');if(c)openD(c.dataset.id)});
 dov.onclick=back;
 $('dimg').addEventListener('click',e=>{if(e.target.closest('[data-close]')){back();return}openL()});
-$('dm').onclick=()=>{if(dq>1){dq--;setAdd()}};
-$('dpl').onclick=()=>{if(dq<99){dq++;setAdd()}};
-$('dadd').onclick=()=>{cart[cur]=Math.min((cart[cur]||0)+dq,99);paintCard(cur);paint();toast(ITEMS[cur].n+' qo\'shildi');back();};
+$('dact').addEventListener('click',e=>{if(e.target.closest('#dcart')){back();setTimeout(openS,330)}});
 $('lbx').onclick=e=>{e.stopPropagation();back()};
 // image viewer: double-tap zoom, pinch zoom, pan, swipe down to close
 const zv=(()=>{const img=$('lbi'),bg=$('lbbg');let S=1,X=0,Y=0,dy=0;const P=new Map();
@@ -596,22 +622,26 @@ swipe(sheet,()=>sheet.querySelector('.sb'),()=>closeS());
 // liquid indicator: stretches toward the target like a drop, settles with a soft spring
 const SPRING=CSS.supports('transition-timing-function','linear(0,1)')?getComputedStyle(document.documentElement).getPropertyValue('--spring').trim():'cubic-bezier(.34,1.3,.64,1)';
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-function liquid(ind,el,anim){
+function liquid(ind,el,mode){
   const host=ind.offsetParent||ind.parentElement;if(!el)return;
   const x=el.offsetLeft,w=el.offsetWidth;
   let fx=ind._x,fw=ind._w;
-  if(ind._a){const r=ind.getBoundingClientRect(),h=host.getBoundingClientRect();fx=r.left-h.left+host.scrollLeft;fw=r.width;ind._a.cancel();ind._a=null}
+  if(ind._a||ind.classList.contains('glide')){const r=ind.getBoundingClientRect(),h=host.getBoundingClientRect();fx=r.left-h.left;fw=r.width;
+    if(ind._a){ind._a.cancel();ind._a=null}
+    ind.classList.remove('glide');ind.style.transform=`translateX(${fx}px)`;ind.style.width=fw+'px';void ind.offsetWidth}
   ind._x=x;ind._w=w;
   const done=()=>{ind.style.transform=`translateX(${x}px)`;ind.style.width=w+'px'};
-  if(!anim||fx==null||RM.matches||(Math.abs(fx-x)<1&&Math.abs(fw-w)<1)){done();return}
+  if(!mode||fx==null||RM.matches||(Math.abs(fx-x)<1&&Math.abs(fw-w)<1)){done();return}
+  if(mode==='spy'){ind.classList.add('glide');done();clearTimeout(ind._g);ind._g=setTimeout(()=>ind.classList.remove('glide'),360);return}
   const right=x>fx;const a0=fx,b0=fx+fw,a1=x,b1=x+w;
   const front=right?b0+(b1-b0)*.82:a0+(a1-a0)*.82, back=right?a0+(a1-a0)*.28:b0+(b1-b0)*.28;
-  const ml=Math.min(front,back),mw=Math.abs(front-back);
+  let ml=Math.min(front,back),mw=Math.abs(front-back);const cap=Math.max(fw,w)*1.7;
+  if(mw>cap){ml=right?front-cap:front;mw=cap}
   done();
   try{ind._a=ind.animate([
     {transform:`translateX(${fx}px) scaleY(1)`,width:fw+'px',easing:'cubic-bezier(.45,0,.55,1)'},
-    {offset:.36,transform:`translateX(${ml}px) scaleY(.86)`,width:mw+'px',easing:SPRING},
-    {transform:`translateX(${x}px) scaleY(1)`,width:w+'px'}],{duration:640});
+    {offset:.36,transform:`translateX(${ml}px) scaleY(.88)`,width:mw+'px',easing:SPRING},
+    {transform:`translateX(${x}px) scaleY(1)`,width:w+'px'}],{duration:600});
     ind._a.onfinish=()=>{ind._a=null}}catch(e){}
 }
 
@@ -624,7 +654,7 @@ function setTab(id,smooth){if(id===curTab)return;curTab=id;
   const x=a.offsetLeft-(tabs.clientWidth-a.offsetWidth)/2;tabs.scrollTo({left:x,behavior:smooth?'smooth':'auto'})}
 const offTop=()=>topEl.offsetHeight+navEl.offsetHeight+6;
 tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
-  const sec=document.getElementById(a.dataset.id);if(!sec)return;setTab(a.dataset.id,true);
+  const sec=document.getElementById(a.dataset.id);if(!sec)return;setTab(a.dataset.id,'tap');
   const y=sec.getBoundingClientRect().top+scrollY-offTop()+2;
   lock=Date.now()+900;window.scrollTo({top:y,behavior:RM.matches?'auto':'smooth'});});
 addEventListener('scrollend',()=>{lock=0;spy()});
@@ -633,7 +663,7 @@ function spy(){tick=false;
   const sc=h1.getBoundingClientRect().bottom<topEl.offsetHeight;topEl.classList.toggle('sc',sc);navEl.classList.toggle('sc',sc);
   if(Date.now()<lock)return;const line=offTop()+40;let id=secs[0]&&secs[0].id;
   for(const s of secs){if(s.classList.contains('hidden'))continue;if(s.getBoundingClientRect().top-line<=0)id=s.id;else break}
-  if(id)setTab(id,true)}
+  if(id)setTab(id,'spy')}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
 
 // (bottom tab bar removed)
