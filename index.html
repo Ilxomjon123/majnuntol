@@ -173,11 +173,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 10px}
 .dt .act .st button{width:50px;height:52px}
 .dt .act .st span{min-width:26px;font-size:18px}
 .dt .act .go{margin:0;flex:1}
-.lb{position:fixed;inset:0;z-index:70;background:#0b0f0d;display:none;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+.lb{position:fixed;inset:0;z-index:70;display:none;overflow:hidden;touch-action:none;overscroll-behavior:none}
+.lb .bg{position:absolute;inset:0;background:#0b0f0d}
 .lb.show{display:block;animation:fade .22s}
-.lb .wrapi{min-width:100%;min-height:100%;display:flex;width:max-content}
-.lb img{flex:none;margin:auto;width:100vw;max-width:none;height:auto;transition:width .2s;cursor:zoom-in}
-.lb.z img{width:250vw;cursor:zoom-out}
+.lb .wrapi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.lb img{width:100vw;max-width:none;max-height:100vh;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.lb img.anim{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.lb .bg.anim{transition:opacity .28s}
+.lb .x,.lb .cap{transition:opacity .2s}
+.lb.dragging .x,.lb.dragging .cap,.lb.zoomed .cap{opacity:0}
 .lb .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.14);color:#fff;z-index:2}
 .lb .cap{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.75);font-size:13px;pointer-events:none}
 
@@ -360,7 +364,7 @@ nav .wrap{pointer-events:auto;border-radius:26px;padding:10px 10px 0}
     <div class="act"><div class="st"><button id="dm" aria-label="Kamaytirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><span id="dq">1</span><button id="dpl" aria-label="Ko'paytirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><button class="go" id="dadd">Savatchaga qo'shish</button></div>
   </div>
 </div>
-<div class="lb" id="lb"><button class="x" id="lbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="wrapi"><img id="lbi" alt=""></div><div class="cap">Bosing yoki ikki barmoq bilan kattalashtiring</div></div>
+<div class="lb" id="lb"><div class="bg" id="lbbg"></div><button class="x" id="lbx" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="wrapi"><img id="lbi" alt=""></div><div class="cap">Ikki marta bosing yoki ikki barmoq bilan kattalashtiring · Pastga suring — yopiladi</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="qrcode.js"></script>
@@ -500,7 +504,7 @@ function openD(id){const it=ITEMS[id];if(!it)return;cur=id;dq=1;
   $('dc').textContent=it.cat;$('dn').textContent=it.n;$('dnote').textContent=it.note||'';$('dp').innerHTML=fmtP(it.p);
   setAdd();dt.classList.add('show');dov.classList.add('show');document.body.style.overflow='hidden';push('d');dt.scrollTop=0;}
 function closeD(){dt.classList.remove('show');dov.classList.remove('show');if(!sheet.classList.contains('show'))document.body.style.overflow='';}
-function openL(){const it=ITEMS[cur];if(!it||!it.img)return;$('lbi').src=`img/${it.img}.jpg`;$('lbi').alt=it.n;lb.classList.remove('z');lb.classList.add('show');push('l');}
+function openL(){const it=ITEMS[cur];if(!it||!it.img)return;$('lbi').src=`img/${it.img}.jpg`;$('lbi').alt=it.n;zv.reset(false);lb.classList.add('show');push('l');}
 function closeL(){lb.classList.remove('show');}
 // back button closes layers
 function push(k){stack.push(k);try{history.pushState({k},'')}catch(e){}}
@@ -514,8 +518,45 @@ $('dm').onclick=()=>{if(dq>1){dq--;setAdd()}};
 $('dpl').onclick=()=>{if(dq<99){dq++;setAdd()}};
 $('dadd').onclick=()=>{cart[cur]=Math.min((cart[cur]||0)+dq,99);paintCard(cur);paint();toast(ITEMS[cur].n+' qo\'shildi');back();};
 $('lbx').onclick=e=>{e.stopPropagation();back()};
-$('lbi').addEventListener('click',e=>{const z=!lb.classList.contains('z');const r=$('lbi').getBoundingClientRect();const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
-  lb.classList.toggle('z',z);if(z)requestAnimationFrame(()=>setTimeout(()=>{const R=$('lbi');lb.scrollLeft=R.offsetWidth*fx-innerWidth/2;lb.scrollTop=R.offsetHeight*fy-innerHeight/2},220));});
+// image viewer: double-tap zoom, pinch zoom, pan, swipe down to close
+const zv=(()=>{const img=$('lbi'),bg=$('lbbg');let S=1,X=0,Y=0,dy=0;const P=new Map();
+  let start=null,lastTap=0,lastX=0,lastY=0,moved=false,mode='',t0=0;
+  const MAX=5;
+  const apply=(anim)=>{img.classList.toggle('anim',!!anim);bg.classList.toggle('anim',!!anim);
+    img.style.transform=`translate(${X}px,${Y+dy}px) scale(${S})`;
+    bg.style.opacity=S===1&&dy?Math.max(.2,1-Math.abs(dy)/420):1;lb.classList.toggle('zoomed',S>1.01)};
+  const size=()=>{const r=img.naturalWidth?img.naturalHeight/img.naturalWidth:.75;let w=innerWidth,h=w*r;if(h>innerHeight){h=innerHeight;w=h/r}return{w,h}};
+  const clamp=()=>{const {w,h}=size();const mx=Math.max(0,(w*S-innerWidth)/2),my=Math.max(0,(h*S-innerHeight)/2);X=Math.min(mx,Math.max(-mx,X));Y=Math.min(my,Math.max(-my,Y))};
+  const zoomAt=(ns,cx,cy)=>{ns=Math.min(MAX,Math.max(1,ns));const px=cx-innerWidth/2,py=cy-innerHeight/2;X=px-(px-X)*(ns/S);Y=py-(py-Y)*(ns/S);S=ns;if(S<=1.01){S=1;X=0;Y=0}clamp()};
+  const reset=(anim)=>{S=1;X=0;Y=0;dy=0;apply(anim)};
+  const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  const mid=()=>{const [a,b]=[...P.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  lb.addEventListener('pointerdown',e=>{if(e.target.closest('.x'))return;try{lb.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){const m=mid();start={d:dist(),s:S,x:X,y:Y,mx:m.x,my:m.y};mode='pinch';dy=0}
+    else if(P.size===1){start={x:e.clientX,y:e.clientY,X,Y};mode='';moved=false;t0=Date.now()}});
+  lb.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mode==='pinch'&&P.size===2){const m=mid();const ns=Math.min(MAX*1.2,Math.max(.7,start.s*dist()/start.d));
+      // zoom around the pinch centre and follow finger movement
+      const px=start.mx-innerWidth/2,py=start.my-innerHeight/2;X=px-(px-start.x)*(ns/start.s)+(m.x-start.mx);Y=py-(py-start.y)*(ns/start.s)+(m.y-start.my);S=ns;apply(false);return}
+    if(P.size!==1||!start)return;const ddx=e.clientX-start.x,ddy=e.clientY-start.y;
+    if(!moved&&Math.hypot(ddx,ddy)>6){moved=true;mode=S>1.01?'pan':(Math.abs(ddy)>Math.abs(ddx)?'drag':'none')}
+    if(mode==='pan'){X=start.X+ddx;Y=start.Y+ddy;apply(false)}
+    else if(mode==='drag'){dy=ddy;lb.classList.add('dragging');apply(false)}});
+  const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+    if(mode==='pinch'){if(P.size===1){const [p]=[...P.values()];start={x:p.x,y:p.y,X,Y};mode='pan';moved=true}
+      if(P.size===0){if(S<1){reset(true)}else{if(S>MAX)zoomAt(MAX,innerWidth/2,innerHeight/2);clamp();apply(true)}mode=''}return}
+    if(P.size)return;
+    if(mode==='drag'){lb.classList.remove('dragging');const v=Math.abs(dy)/Math.max(1,Date.now()-t0);
+      if(Math.abs(dy)>110||(Math.abs(dy)>40&&v>.45)){const dir=dy>0?1:-1;dy=dir*innerHeight;apply(true);setTimeout(()=>{back()},200)}else{dy=0;apply(true)}}
+    else if(mode==='pan'){clamp();apply(true)}
+    else if(!moved){const now=Date.now();
+      if(now-lastTap<300&&Math.hypot(e.clientX-lastX,e.clientY-lastY)<40){lastTap=0;if(S>1.01)reset(true);else{zoomAt(2.5,e.clientX,e.clientY);apply(true)}}
+      else{lastTap=now;lastX=e.clientX;lastY=e.clientY}}
+    mode='';start=null};
+  lb.addEventListener('pointerup',end);lb.addEventListener('pointercancel',end);
+  lb.addEventListener('wheel',e=>{e.preventDefault();zoomAt(S*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY);apply(false)},{passive:false});
+  addEventListener('resize',()=>{if(lb.classList.contains('show')){clamp();apply(false)}});
+  return{reset};})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)back()},true);
 
 // image fade-in
