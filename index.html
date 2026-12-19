@@ -22,16 +22,16 @@
   --green:#14382f;--green2:#1f5446;--tint:#e2752b;--tint2:#c9532f;--tintbg:rgba(226,117,43,.14);--soft:rgba(226,117,43,.14);--accent:#e2752b;--accent2:#c9532f;--muted:rgba(60,60,67,.6);--line:rgba(60,60,67,.13);
   --ease:cubic-bezier(.32,.72,0,1);
   --spring:cubic-bezier(.34,1.3,.64,1);
-  --tb:62px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);
+  --tb:0px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);
 }
 @supports (transition-timing-function:linear(0,1)){:root{
   --spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1)}}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:150px;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip;
-  padding-bottom:calc(var(--tb) + var(--sb) + 96px);background:transparent}
+  padding-bottom:calc(var(--sb) + 96px);background:transparent}
 body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
-  background:radial-gradient(40% 26% at 10% 12%,rgba(226,117,43,.13),transparent 70%),radial-gradient(36% 28% at 92% 40%,rgba(31,84,70,.11),transparent 70%),
+  background:radial-gradient(40% 26% at 8% 34%,rgba(226,117,43,.10),transparent 70%),radial-gradient(36% 28% at 92% 40%,rgba(31,84,70,.11),transparent 70%),
   radial-gradient(44% 28% at 40% 82%,rgba(243,180,126,.16),transparent 70%),var(--bg)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;letter-spacing:inherit}
 img{display:block;max-width:100%}
@@ -100,15 +100,25 @@ h3{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;lett
 .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .nm{font-weight:600;font-size:15px;line-height:1.25;letter-spacing:-.015em}
 .nt{font-size:13px;color:var(--sec)}
-.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
-.ctl{display:contents}
+.row{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:auto;padding-top:6px}
+.ctl{display:block;height:36px;position:relative}
 .pr{font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr i{font-style:normal;font-weight:500;font-size:12.5px;color:var(--sec)}
-.add{width:36px;height:36px;border-radius:50%;background:var(--tintbg);color:var(--tint);display:grid;place-items:center;flex:none}
+.add{width:100%;height:36px;border-radius:999px;background:var(--tintbg);color:var(--tint);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14.5px}
+.ctl>*{transform-origin:50% 50%}
+.ctl>.in{animation:morph .55s var(--spring)}
+@keyframes morph{from{transform:scaleX(.62) scaleY(.9);opacity:0}}
+.ctl>.st.in button:first-child{animation:slL .6s var(--spring)}
+.ctl>.st.in button:last-child{animation:slR .6s var(--spring)}
+.ctl>.st.in span{animation:fadeIn .35s ease .08s both}
+@keyframes slL{from{transform:translateX(34px);opacity:0}}
+@keyframes slR{from{transform:translateX(-34px);opacity:0}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.6)}}
+.ctl>.add.in svg{animation:spin .55s var(--spring)}
+@keyframes spin{from{transform:rotate(-90deg) scale(.6)}}
 .add svg,.st button svg{width:17px;height:17px}
 .st{display:flex;align-items:center;justify-content:space-between;background:var(--fill);border-radius:999px;height:36px;flex:none}
-.item .st{flex:1 1 100%;animation:pop .45s var(--spring)}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
+.item .st{width:100%;height:36px}
 .st button{width:42px;height:36px;display:grid;place-items:center;color:var(--tint)}
 .st span{min-width:18px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .st span.bump,.bump{animation:bump .4s var(--spring)}
@@ -125,17 +135,8 @@ h3{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;lett
 .box a{color:var(--tint);font-weight:700;text-decoration:none}
 footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 
-/* floating tab bar (iOS 26) */
-.tabbar{position:fixed;left:50%;bottom:calc(10px + var(--sb));z-index:31;width:min(calc(100% - 32px),400px);height:var(--tb);transform:translateX(-50%);border-radius:999px;display:flex;padding:4px}
-.tabbar .tind{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:rgba(118,118,128,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);pointer-events:none}
-.tabbar button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--ink);border-radius:999px;transition:color .3s}
-.tabbar button svg{width:24px;height:24px}
-.tabbar button.on{color:var(--tint)}
-.tabbar .bd{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--tint);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums;transform:scale(0);transition:transform .45s var(--spring)}
-.tabbar .bd.show{transform:scale(1)}
-
 /* mini cart bar (like iOS mini player) */
-.bar{position:fixed;left:50%;bottom:calc(10px + var(--sb) + var(--tb) + 8px);z-index:31;width:min(calc(100% - 32px),400px);height:56px;border-radius:999px;
+.bar{position:fixed;left:50%;bottom:calc(12px + var(--sb));z-index:31;width:min(calc(100% - 32px),420px);height:60px;border-radius:999px;
   display:flex;align-items:center;gap:10px;padding:0 6px 0 8px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;
   transition:transform .55s var(--spring),opacity .25s}
 .bar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
@@ -250,7 +251,7 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .2s,transform .5s var(--spring)}
 
 /* install hint */
-.inst{position:fixed;left:50%;bottom:calc(10px + var(--sb) + var(--tb) + 8px);z-index:32;width:min(calc(100% - 32px),400px);border-radius:22px;padding:12px 12px 12px 14px;
+.inst{position:fixed;left:50%;bottom:calc(12px + var(--sb));z-index:32;width:min(calc(100% - 32px),400px);border-radius:22px;padding:12px 12px 12px 14px;
   display:flex;gap:12px;align-items:center;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:transform .55s var(--spring),opacity .25s}
 .inst.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .inst img{width:44px;height:44px;border-radius:11px;flex:none}
@@ -309,12 +310,7 @@ footer{text-align:center;color:var(--sec);font-size:13px;padding:26px 0 10px}
   <button id="open">Ko'rish</button>
 </div>
 
-<div class="tabbar glass" id="tabbar">
-  <div class="tind" id="tind"></div>
-  <button data-tb="menu" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18l-1 3H4l-1-3ZM12 4v1"/></svg>Menyu</button>
-  <button data-tb="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>Savatcha<span class="bd" id="tbb">0</span></button>
-  <button data-tb="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Ma'lumot</button>
-</div>
+
 
 <div class="inst glass" id="inst">
   <img src="apple-touch-icon.png" alt="">
@@ -438,8 +434,9 @@ const save=()=>{try{localStorage.setItem('mo-cart',JSON.stringify({cart,table}))
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
 const ctl=(id)=>{const q=cart[id]||0;return q?`<div class="st"><button data-a="-" data-id="${id}" aria-label="Kamaytirish">${MINUS}</button><span>${q}</span><button data-a="+" data-id="${id}" aria-label="Qo'shish">${PLUS}</button></div>`
-  :`<button class="add" data-a="+" data-id="${id}" aria-label="Savatchaga qo'shish">${PLUS}</button>`};
-const paintCard=(id,b)=>{const el=menu.querySelector(`[data-id="${id}"] .ctl`);if(el){el.innerHTML=ctl(id);if(b){const sp=el.querySelector('.st span');if(sp)sp.classList.add('bump')}}};
+  :`<button class="add" data-a="+" data-id="${id}" aria-label="Savatchaga qo'shish">${PLUS}<span>Qo'shish</span></button>`};
+const paintCard=(id,b)=>{const el=menu.querySelector(`[data-id="${id}"] .ctl`);if(!el)return;const had=!!el.querySelector('.st'),has=!!cart[id];el.innerHTML=ctl(id);
+  if(b&&had!==has){const n=el.firstElementChild;if(n)n.classList.add('in')}else if(b&&has){const sp=el.querySelector('.st span');if(sp)sp.classList.add('bump')}};
 menu.querySelectorAll('.item').forEach(e=>paintCard(e.dataset.id));
 
 const calc=()=>{let sub=0,cnt=0;for(const k in cart){sub+=ITEMS[k].p*cart[k];cnt+=cart[k]}const rate=10;const fee=Math.round(sub*rate/100);return{sub,cnt,rate,fee,tot:sub+fee}};
@@ -465,7 +462,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1400)}
 
 const openS=()=>{if(typeof setTB==='function')setTB('cart');sheet.classList.add('show');ov.classList.add('show');paint();document.body.style.overflow='hidden'};
-const closeS=()=>{sheet.classList.remove('show');ov.classList.remove('show');document.body.style.overflow='';paint();if(typeof spy==='function')setTimeout(()=>{tbCur='';spy()},50)};
+const closeS=()=>{sheet.classList.remove('show');ov.classList.remove('show');document.body.style.overflow='';paint();};
 $('open').onclick=openS;bar.querySelector('.t').onclick=openS;$('close').onclick=closeS;ov.onclick=closeS;
 $('tbl').value=table;
 $('tbl').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');table=e.target.value;save()});
@@ -583,8 +580,7 @@ addEventListener('scroll',pOff,{passive:true});
 // haptic + bump when cart changes
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-a],#dadd,#dpl,#dm'))buzz()});
-let lastCnt=calc().cnt;const _paint=paint;paint=function(){_paint();const c=calc().cnt;if(c!==lastCnt){const b=$('bc');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');lastCnt=c}
-  const tb=$('tbb');tb.textContent=c;tb.classList.toggle('show',c>0)};
+let lastCnt=calc().cnt;const _paint=paint;paint=function(){_paint();const c=calc().cnt;if(c!==lastCnt){const b=$('bc');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');lastCnt=c}};
 
 // swipe down to close sheets
 function swipe(el,scroller,onClose){let y0=0,dy=0,on=false,t0=0;
@@ -632,28 +628,20 @@ tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.p
   const y=sec.getBoundingClientRect().top+scrollY-offTop()+2;
   lock=Date.now()+900;window.scrollTo({top:y,behavior:RM.matches?'auto':'smooth'});});
 addEventListener('scrollend',()=>{lock=0;spy()});
-let tick=false,tbCur='menu';
+let tick=false;
 function spy(){tick=false;
   const sc=h1.getBoundingClientRect().bottom<topEl.offsetHeight;topEl.classList.toggle('sc',sc);navEl.classList.toggle('sc',sc);
-  if(!sheet.classList.contains('show')){const inf=$('info').getBoundingClientRect().top<innerHeight*.55;setTB(inf?'info':'menu')}
   if(Date.now()<lock)return;const line=offTop()+40;let id=secs[0]&&secs[0].id;
   for(const s of secs){if(s.classList.contains('hidden'))continue;if(s.getBoundingClientRect().top-line<=0)id=s.id;else break}
   if(id)setTab(id,true)}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
 
-// floating tab bar
-const tbBtns=[...document.querySelectorAll('#tabbar [data-tb]')],tind=$('tind');
-function setTB(k,anim=true){if(k===tbCur&&tind._x!=null)return;tbCur=k;tbBtns.forEach(b=>b.classList.toggle('on',b.dataset.tb===k));liquid(tind,tbBtns.find(b=>b.dataset.tb===k),anim)}
-$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;const k=b.dataset.tb;
-  if(k==='cart'){if(!calc().cnt){setTB('cart');toast('Savatcha hozircha bo\'sh');setTimeout(spy,900);return}setTB('cart');openS();return}
-  if(sheet.classList.contains('show'))closeS();
-  setTB(k);lock=Date.now()+900;
-  if(k==='menu')window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});
-  else window.scrollTo({top:$('info').getBoundingClientRect().top+scrollY-offTop(),behavior:RM.matches?'auto':'smooth'});});
+// (bottom tab bar removed)
+function setTB(){}
 const _closeS=closeS;
-addEventListener('resize',()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false);liquid(tind,tbBtns.find(b=>b.dataset.tb===tbCur),false)});
-setTB('menu',false);spy();
-document.fonts&&document.fonts.ready.then(()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false);liquid(tind,tbBtns.find(b=>b.dataset.tb===tbCur),false)});
+addEventListener('resize',()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false)});
+spy();
+document.fonts&&document.fonts.ready.then(()=>{const a=links.find(l=>l.dataset.id===curTab);if(a)liquid(ind,a,false)});
 
 // installable app (PWA)
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
